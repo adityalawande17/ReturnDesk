@@ -12,8 +12,12 @@ try {
   await client.connect();
   await client.query("SELECT 1");
   console.log("PostgreSQL connection successful.");
-} catch {
-  console.error("Could not connect to PostgreSQL. Check DATABASE_URL and network access.");
+} catch (error) {
+  if (["ENOTFOUND", "EAI_AGAIN"].includes(error.code)) {
+    console.error("Could not resolve the database hostname. Check your network connection and Neon connection string, then try again.");
+  } else {
+    console.error("Could not connect to PostgreSQL. Check DATABASE_URL and network access.");
+  }
   process.exitCode = 1;
 } finally {
   await client.end();
