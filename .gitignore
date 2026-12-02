@@ -7,4 +7,5 @@ coverage/
 .env.*
 !.env.example
 .tmp_pdf_lib/
+PROJECT_PLAN.md
 *.log

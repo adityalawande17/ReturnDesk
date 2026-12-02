@@ -24,6 +24,5 @@ Run `npm run build` for a production build and `npm start` to serve it. Database
 - JavaScript and Next.js route handlers are planned for a single application; PostgreSQL provides persistent storage.
 - The `pg` driver is used for database access. The data model, API and query strategy will be documented as they are implemented.
 - The interface is currently a placeholder. Request management, lifecycle rules, notes, search, migrations, seed data and deployment are not yet implemented.
-- See [PROJECT_PLAN.md](PROJECT_PLAN.md) for phases, priorities and the Git workflow.
 
 Deployment URL and actual time spent will be recorded when available.
