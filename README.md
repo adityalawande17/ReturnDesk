@@ -13,11 +13,15 @@ A returns management application built with Next.js (App Router), JavaScript, Ta
 2. Create a Neon project and database in the Neon console. From its **Connect** dialog, copy the PostgreSQL connection string, including the SSL parameters provided by Neon.
 3. Copy `.env.example` to `.env` and replace the placeholder value of `DATABASE_URL` with the connection string. Keep this file private; it is ignored by Git. Do not post the connection string in chat or commit it.
 4. Run `npm run db:check` to test the database connection.
-5. Run `npm run db:migrate` to create the schema, then `npm run dev` and open http://localhost:3000.
+5. Run `npm run db:migrate` to create the schema.
+6. Run `npm run db:seed` to add 30 example requests and notes.
+7. Run `npm run dev` and open http://localhost:3000.
 
 On Windows PowerShell, use `npm.cmd` in place of `npm` if script execution is disabled.
 
-Run `npm run build` for a production build and `npm start` to serve it. `npm run db:test-schema` runs database constraint checks inside a rolled-back transaction (sequence numbers may still be consumed). Seed data will be added in a later phase.
+Run `npm run build` for a production build and `npm start` to serve it. The seed inserts 30 demo requests spanning all statuses and reasons, with notes on some requests. It adds data without deleting existing requests; a second run skips the seed and does not overwrite changes to previously seeded requests. The seed requires migrations first.
+
+For verification, `npm run db:test-schema` checks database constraints in a rolled-back transaction. `npm run db:test-seed` creates a temporary schema inside a rolled-back transaction, applies the migrations there, and checks seed coverage and repeat runs. These checks require a development database; sequence numbers may still be consumed by the schema checks. With the development server running, `npm run test:api` exercises the API against the configured database and deletes the uniquely identified test records afterwards. `API_BASE_URL` can override the default `http://localhost:3000`.
 
 Migrations live in `db/migrations` and run in filename order. The runner records checksums, applies pending migrations in a transaction, and refuses changes to already-applied files. Add a new migration rather than editing an applied one.
 
@@ -35,14 +39,12 @@ All successful responses use `{ "data": ... }`; errors use `{ "error": { "code":
 
 Valid reasons are Damaged, Wrong Item, Size Issue, Not As Described and Changed Mind. The allowed statuses are Open → In Review → Approved → Completed, or In Review → Rejected. Approved, Rejected and Completed details are locked; notes are still accepted on accessible requests in every status.
 
-With the development server running, `npm run test:api` exercises the API against the configured database and deletes the uniquely identified test records afterwards. Use a development database, not a production database. `API_BASE_URL` can override the default `http://localhost:3000`.
-
 ## Decisions and current status
 
 - JavaScript and Next.js route handlers provide the API in a single application; PostgreSQL provides persistent storage.
 - The `pg` driver is used for database access. Requests have generated `RET-` references, customer and item details, a status, optional resolution, timestamps and a soft-delete marker. Notes belong to requests and have timestamps and IDs for stable ordering.
 - Order and item identifiers are treated as case-insensitive after trimming surrounding spaces. A partial unique index prevents two live requests for the same order and item, including under concurrent writes. A soft-deleted Open request remains live and blocks duplicates because removal does not make it Rejected or Completed; this follows the brief's definition of live, though it means such an item cannot be reopened through the normal interface.
 - The schema checks valid statuses, reasons, resolutions, positive quantities, refund amounts and allowed soft-deletion states. API handlers enforce transitions and locked edits while holding a row lock, and expose only note creation. The unique index handles concurrent duplicate creates. Direct database access bypasses API-only rules.
-- The interface supports creating and finding requests, editing undecided details, adding notes, transitioning status and removing eligible requests. Seed data and deployment are not yet implemented.
+- The interface supports creating and finding requests, editing undecided details, adding notes, transitioning status and removing eligible requests. Deployment is not yet complete. The responsive layouts still need a visual check at 375px.
 
 Deployment URL and actual time spent will be recorded when available.
