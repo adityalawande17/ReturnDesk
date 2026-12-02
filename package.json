@@ -8,7 +8,8 @@
     "start": "next start",
     "db:check": "node scripts/check-db.mjs",
     "db:migrate": "node scripts/migrate.mjs",
-    "db:test-schema": "node scripts/test-schema.mjs"
+    "db:test-schema": "node scripts/test-schema.mjs",
+    "test:api": "node scripts/test-api.mjs"
   },
   "dependencies": {
     "@next/env": "16.4.6",

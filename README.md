@@ -1,6 +1,6 @@
 # ReturnDesk
 
-A returns management application built with Next.js (App Router), JavaScript, Tailwind CSS and PostgreSQL. The database foundation is in place; the request API and interface are not implemented yet.
+A returns management application built with Next.js (App Router), JavaScript, Tailwind CSS and PostgreSQL. The database and core request API are in place; the interface and list/search API are not implemented yet.
 
 ## Prerequisites
 
@@ -21,12 +21,27 @@ Run `npm run build` for a production build and `npm start` to serve it. `npm run
 
 Migrations live in `db/migrations` and run in filename order. The runner records checksums, applies pending migrations in a transaction, and refuses changes to already-applied files. Add a new migration rather than editing an applied one.
 
+## API
+
+All successful responses use `{ "data": ... }`; errors use `{ "error": { "code": "...", "message": "..." } }` with an appropriate HTTP status. IDs and monetary amounts are returned as strings to preserve PostgreSQL precision. JSON requests must use the field names shown below.
+
+- `POST /api/requests`: create with `customer_name`, `customer_email`, `order_number`, `item_identifier`, `item_name`, positive integer `quantity` and `reason`. The server generates the reference and Open status.
+- `GET /api/requests/:id`: retrieve a request and its notes in chronological order.
+- `PATCH /api/requests/:id`: update any subset of the creation fields while Open or In Review.
+- `PATCH /api/requests/:id/status`: pass `status`. Approving also requires `resolution` and, for Refund, a positive `refund_amount` with at most two decimal places. Example: `{ "status": "Approved", "resolution": "Refund", "refund_amount": "12.50" }`.
+- `POST /api/requests/:id/notes`: append a note with `{ "body": "..." }`. Notes cannot be edited or deleted through the API.
+- `DELETE /api/requests/:id`: soft-delete an Open or Rejected request. Removed records are no longer accessible through the API.
+
+Valid reasons are Damaged, Wrong Item, Size Issue, Not As Described and Changed Mind. The allowed statuses are Open → In Review → Approved → Completed, or In Review → Rejected. Approved, Rejected and Completed details are locked; notes are still accepted on accessible requests in every status.
+
+With the development server running, `npm run test:api` exercises the API against the configured database and deletes the uniquely identified test records afterwards. Use a development database, not a production database. `API_BASE_URL` can override the default `http://localhost:3000`.
+
 ## Decisions and current status
 
-- JavaScript and Next.js route handlers are planned for a single application; PostgreSQL provides persistent storage.
+- JavaScript and Next.js route handlers provide the API in a single application; PostgreSQL provides persistent storage.
 - The `pg` driver is used for database access. Requests have generated `RET-` references, customer and item details, a status, optional resolution, timestamps and a soft-delete marker. Notes belong to requests and have timestamps and IDs for stable ordering.
 - Order and item identifiers are treated as case-insensitive after trimming surrounding spaces. A partial unique index prevents two live requests for the same order and item, including under concurrent writes. A soft-deleted Open request remains live and blocks duplicates because removal does not make it Rejected or Completed; this follows the brief's definition of live, though it means such an item cannot be reopened through the normal interface.
-- The schema checks valid statuses, reasons, resolutions, positive quantities, refund amounts and allowed soft-deletion states. It does not yet enforce status transitions, locked edits or append-only notes: those server rules and their API tests are planned for Phase 3.
-- The interface is currently a placeholder. Request management, lifecycle actions, notes, search, seed data and deployment are not yet implemented.
+- The schema checks valid statuses, reasons, resolutions, positive quantities, refund amounts and allowed soft-deletion states. API handlers enforce transitions and locked edits while holding a row lock, and expose only note creation. The unique index handles concurrent duplicate creates. Direct database access bypasses API-only rules.
+- The interface is currently a placeholder. The request list/search API, user interface, seed data and deployment are not yet implemented.
 
 Deployment URL and actual time spent will be recorded when available.
