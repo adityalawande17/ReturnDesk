@@ -1,6 +1,6 @@
 # ReturnDesk
 
-A returns management application built with Next.js (App Router), JavaScript, Tailwind CSS and PostgreSQL. The database and core request API are in place; the interface and list/search API are not implemented yet.
+A returns management application built with Next.js (App Router), JavaScript, Tailwind CSS and PostgreSQL. The request API, searchable desk and creation form are in place; the detail and workflow screens are still to come.
 
 ## Prerequisites
 
@@ -26,6 +26,7 @@ Migrations live in `db/migrations` and run in filename order. The runner records
 All successful responses use `{ "data": ... }`; errors use `{ "error": { "code": "...", "message": "..." } }` with an appropriate HTTP status. IDs and monetary amounts are returned as strings to preserve PostgreSQL precision. JSON requests must use the field names shown below.
 
 - `POST /api/requests`: create with `customer_name`, `customer_email`, `order_number`, `item_identifier`, `item_name`, positive integer `quantity` and `reason`. The server generates the reference and Open status.
+- `GET /api/requests`: list active records using optional `search`, `status`, `reason`, `sort`, `page` and `pageSize` query parameters. Search covers customer name/email, order and reference; sort is `newest` (default), `oldest`, `customer` or `reference`. Pages start at 1; page size defaults to 10 and is capped at 100. The response contains `items`, `total`, `page` and `pageSize` inside `data`. Filtering, sorting, counting and pagination are performed in SQL.
 - `GET /api/requests/:id`: retrieve a request and its notes in chronological order.
 - `PATCH /api/requests/:id`: update any subset of the creation fields while Open or In Review.
 - `PATCH /api/requests/:id/status`: pass `status`. Approving also requires `resolution` and, for Refund, a positive `refund_amount` with at most two decimal places. Example: `{ "status": "Approved", "resolution": "Refund", "refund_amount": "12.50" }`.
@@ -42,6 +43,6 @@ With the development server running, `npm run test:api` exercises the API agains
 - The `pg` driver is used for database access. Requests have generated `RET-` references, customer and item details, a status, optional resolution, timestamps and a soft-delete marker. Notes belong to requests and have timestamps and IDs for stable ordering.
 - Order and item identifiers are treated as case-insensitive after trimming surrounding spaces. A partial unique index prevents two live requests for the same order and item, including under concurrent writes. A soft-deleted Open request remains live and blocks duplicates because removal does not make it Rejected or Completed; this follows the brief's definition of live, though it means such an item cannot be reopened through the normal interface.
 - The schema checks valid statuses, reasons, resolutions, positive quantities, refund amounts and allowed soft-deletion states. API handlers enforce transitions and locked edits while holding a row lock, and expose only note creation. The unique index handles concurrent duplicate creates. Direct database access bypasses API-only rules.
-- The interface is currently a placeholder. The request list/search API, user interface, seed data and deployment are not yet implemented.
+- The interface supports creating and finding requests. Detail views, status and note actions in the interface, seed data and deployment are not yet implemented.
 
 Deployment URL and actual time spent will be recorded when available.
