@@ -1,6 +1,6 @@
 # ReturnDesk
 
-A returns management application built with Next.js (App Router), JavaScript, Tailwind CSS and PostgreSQL. The request API, searchable desk and creation form are in place; the detail and workflow screens are still to come.
+A returns management application built with Next.js (App Router), JavaScript, Tailwind CSS and PostgreSQL. Agents can create and find requests, review their details and notes, and perform permitted lifecycle actions.
 
 ## Prerequisites
 
@@ -43,6 +43,6 @@ With the development server running, `npm run test:api` exercises the API agains
 - The `pg` driver is used for database access. Requests have generated `RET-` references, customer and item details, a status, optional resolution, timestamps and a soft-delete marker. Notes belong to requests and have timestamps and IDs for stable ordering.
 - Order and item identifiers are treated as case-insensitive after trimming surrounding spaces. A partial unique index prevents two live requests for the same order and item, including under concurrent writes. A soft-deleted Open request remains live and blocks duplicates because removal does not make it Rejected or Completed; this follows the brief's definition of live, though it means such an item cannot be reopened through the normal interface.
 - The schema checks valid statuses, reasons, resolutions, positive quantities, refund amounts and allowed soft-deletion states. API handlers enforce transitions and locked edits while holding a row lock, and expose only note creation. The unique index handles concurrent duplicate creates. Direct database access bypasses API-only rules.
-- The interface supports creating and finding requests. Detail views, status and note actions in the interface, seed data and deployment are not yet implemented.
+- The interface supports creating and finding requests, editing undecided details, adding notes, transitioning status and removing eligible requests. Seed data and deployment are not yet implemented.
 
 Deployment URL and actual time spent will be recorded when available.
