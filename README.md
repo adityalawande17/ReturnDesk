@@ -42,9 +42,21 @@ Valid reasons are Damaged, Wrong Item, Size Issue, Not As Described and Changed 
 ## Decisions and current status
 
 - JavaScript and Next.js route handlers provide the API in a single application; PostgreSQL provides persistent storage.
-- The `pg` driver is used for database access. Requests have generated `RET-` references, customer and item details, a status, optional resolution, timestamps and a soft-delete marker. Notes belong to requests and have timestamps and IDs for stable ordering.
+- The application uses the Neon serverless driver with a connection scoped to each operation, which also works in Cloudflare Workers. Local migration, seed and test scripts use `pg`. Requests have generated `RET-` references, customer and item details, a status, optional resolution, timestamps and a soft-delete marker. Notes belong to requests and have timestamps and IDs for stable ordering.
 - Order and item identifiers are treated as case-insensitive after trimming surrounding spaces. A partial unique index prevents two live requests for the same order and item, including under concurrent writes. A soft-deleted Open request remains live and blocks duplicates because removal does not make it Rejected or Completed; this follows the brief's definition of live, though it means such an item cannot be reopened through the normal interface.
 - The schema checks valid statuses, reasons, resolutions, positive quantities, refund amounts and allowed soft-deletion states. API handlers enforce transitions and locked edits while holding a row lock, and expose only note creation. The unique index handles concurrent duplicate creates. Direct database access bypasses API-only rules.
 - The interface supports creating and finding requests, editing undecided details, adding notes, transitioning status and removing eligible requests. Deployment is not yet complete. The responsive layouts still need a visual check at 375px.
 
 Deployment URL and actual time spent will be recorded when available.
+
+## Cloudflare Workers deployment
+
+The project includes the OpenNext Cloudflare adapter and Wrangler configuration. Cloudflare deployment requires a Cloudflare account and a Workers deployment. The existing Neon database has already been migrated and seeded; for a new database, run the migration and seed commands above against it first.
+
+1. In Cloudflare Workers, create a Worker from the GitHub repository. Use `npm run cf:build` as the build command and `npx wrangler deploy` as the deploy command. Keep the root directory at the repository root.
+2. In the Worker's settings, add `DATABASE_URL` as an encrypted **secret**, using the Neon PostgreSQL connection string. Do not commit it or paste it into a public issue. If the Worker was initially deployed without this secret, add it and redeploy or create a new version with the updated secret.
+3. Open the resulting `workers.dev` URL and verify that the request list loads. Check creating a request, adding a note, changing its status, and the mobile layout before submitting the URL.
+
+Alternatively, after authenticating Wrangler on your own machine, use `npm run cf:deploy`, then configure the secret securely with `npx wrangler secret put DATABASE_URL` (paste it only when prompted). Use `npm run cf:preview` for a local Workers-runtime preview. OpenNext warns that Windows support is not complete; use WSL or Cloudflare's Linux build environment if local builds fail.
+
+The Cloudflare bundle and local Workers-runtime API workflow have been checked, but a public deployment has not yet been created or verified.

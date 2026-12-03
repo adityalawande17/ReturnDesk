@@ -7,5 +7,8 @@ coverage/
 .env.*
 !.env.example
 .tmp_pdf_lib/
+.open-next/
+.wrangler/
+.dev.vars*
 PROJECT_PLAN.md
 *.log
