@@ -49,7 +49,7 @@ Valid reasons are Damaged, Wrong Item, Size Issue, Not As Described and Changed 
 - The schema checks valid statuses, reasons, resolutions, positive quantities, refund amounts and allowed soft-deletion states. API handlers enforce transitions and locked edits while holding a row lock, and expose only note creation. The unique index handles concurrent duplicate creates. Direct database access bypasses API-only rules.
 - The interface supports creating and finding requests, editing undecided details, adding notes, transitioning status and removing eligible requests. The responsive layouts still need a visual check at 375px.
 
-**Time spent:** Approximately 5–6 hours of active work.
+**Time spent:** Approximately 5–6 hours of active work. I also had an exam on the submission day.
 
 ## Cloudflare Workers deployment
 
