@@ -2,6 +2,8 @@
 
 A returns management application built with Next.js (App Router), JavaScript, Tailwind CSS and PostgreSQL. Agents can create and find requests, review their details and notes, and perform permitted lifecycle actions.
 
+**Live application:** https://returndesk.adityalawande1771.workers.dev/
+
 ## Prerequisites
 
 - Node.js 20.9 or later and npm
@@ -45,9 +47,9 @@ Valid reasons are Damaged, Wrong Item, Size Issue, Not As Described and Changed 
 - The application uses the Neon serverless driver with a connection scoped to each operation, which also works in Cloudflare Workers. Local migration, seed and test scripts use `pg`. Requests have generated `RET-` references, customer and item details, a status, optional resolution, timestamps and a soft-delete marker. Notes belong to requests and have timestamps and IDs for stable ordering.
 - Order and item identifiers are treated as case-insensitive after trimming surrounding spaces. A partial unique index prevents two live requests for the same order and item, including under concurrent writes. A soft-deleted Open request remains live and blocks duplicates because removal does not make it Rejected or Completed; this follows the brief's definition of live, though it means such an item cannot be reopened through the normal interface.
 - The schema checks valid statuses, reasons, resolutions, positive quantities, refund amounts and allowed soft-deletion states. API handlers enforce transitions and locked edits while holding a row lock, and expose only note creation. The unique index handles concurrent duplicate creates. Direct database access bypasses API-only rules.
-- The interface supports creating and finding requests, editing undecided details, adding notes, transitioning status and removing eligible requests. Deployment is not yet complete. The responsive layouts still need a visual check at 375px.
+- The interface supports creating and finding requests, editing undecided details, adding notes, transitioning status and removing eligible requests. The responsive layouts still need a visual check at 375px.
 
-Deployment URL and actual time spent will be recorded when available.
+Actual time spent will be recorded when available.
 
 ## Cloudflare Workers deployment
 
@@ -59,4 +61,4 @@ The project includes the OpenNext Cloudflare adapter and Wrangler configuration.
 
 Alternatively, after authenticating Wrangler on your own machine, use `npm run cf:deploy`, then configure the secret securely with `npx wrangler secret put DATABASE_URL` (paste it only when prompted). Use `npm run cf:preview` for a local Workers-runtime preview. OpenNext warns that Windows support is not complete; use WSL or Cloudflare's Linux build environment if local builds fail.
 
-The Cloudflare bundle and local Workers-runtime API workflow have been checked, but a public deployment has not yet been created or verified.
+The Cloudflare bundle and local Workers-runtime API workflow have been checked. The public application's homepage and request-list API returned successful responses after deployment.
